@@ -1,0 +1,12 @@
+app/
+tests/
+*.pyc
+__pycache__/
+.env
+*.egg-info/
+dist/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
