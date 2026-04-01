@@ -113,6 +113,13 @@ GET /result/{job_id}
 }
 ```
 
+## Error Handling & Resilience
+
+There are **several layers of safety nets** to catch problems before they reach the user:
+- **Stateful Failures**: If an external service is down or there’s a configuration error—like a missing API key—the system catches that specifically, logs exactly what happened, and marks that job as `failed` so it doesn't get stuck in a loop.
+- **Smart Deduplication**: I've implemented a **60-second consistency check** in the API. If a request fails, the system "remembers" that failure for 1 minute. This prevents spawning a flood of new, broken tasks for the same content, which keeps the system clean and saves on computing costs.
+- **Resource Safety**: All database interactions are wrapped in asynchronous transactions. If any part of the background process breaks, the database simply resets that transaction, ensuring no corrupted data or "zombie" jobs are left behind.
+
 ## Observability
 
 - **Prometheus metrics** — `GET /metrics`
