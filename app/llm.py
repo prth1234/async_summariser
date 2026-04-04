@@ -10,7 +10,7 @@ from app.exceptions import LLMError
 
 logger = logging.getLogger(__name__)
 
-_SYSTEM_PROMPT = (
+_DEFAULT_SYSTEM_PROMPT = (
     "You are an expert summarisation assistant. "
     "Given the following article or document, produce a clear, concise, and accurate summary "
     "that captures the key points, main arguments, and important conclusions. "
@@ -44,16 +44,17 @@ def _active_model() -> str:
     stop=stop_after_attempt(4),
     reraise=True,
 )
-async def generate_summary(content: str) -> str:
+async def generate_summary(content: str, system_prompt: str | None = None) -> str:
     client = _get_llm_client()
     model = _active_model()
     safe_content = content[: settings.max_text_input_chars]
+    prompt = system_prompt or _DEFAULT_SYSTEM_PROMPT
 
     try:
         response = await client.chat.completions.create(
             model=model,
             messages=[
-                {"role": "system", "content": _SYSTEM_PROMPT},
+                {"role": "system", "content": prompt},
                 {"role": "user", "content": safe_content},
             ],
             max_tokens=settings.openai_max_tokens,
