@@ -2,15 +2,15 @@
 
 A **production-ready, extensible async framework** for processing content with pluggable components. Build summarization, translation, extraction, classification, and custom NLP pipelines with ease.
 
-**Features:**
-- ✦ **Pluggable processors** - Chain processors to build custom pipelines
-- ✦ **Async-first** - Built on FastAPI, Celery, and SQLAlchemy async
-- ✦ **Background job processing** - Queue-based async workers with Celery + Redis; submit jobs instantly, get results asynchronously
-- ✦ **4 production-ready use cases** - Summarization, Translation, Extraction, Classification
-- ✦ **Redis caching** - Intelligent deduplication and caching
-- ✦ **Multiple LLMs** - OpenAI API or Ollama (local)
-- ✦ **Flexible schema** - SQLAlchemy ORM with migrations
-- ✦ **Docker-ready** - docker-compose for zero-config setup
+**Features:** <br>
+✧  **Pluggable processors** - Chain processors to build custom pipelines <br>
+✧  **Async-first** - Built on FastAPI, Celery, and SQLAlchemy async <br>
+✧  **Background job processing** - Queue-based async workers with Celery + Redis; submit jobs instantly, get results asynchronously <br>
+✧  **4 production-ready use cases** - Summarization, Translation, Extraction, Classification <br>
+✧  **Redis caching** - Intelligent deduplication and caching <br>
+✧  **Multiple LLMs** - OpenAI API or Ollama (local) <br>
+✧  **Flexible schema** - SQLAlchemy ORM with migrations <br>
+✧  **Docker-ready** - docker-compose for zero-config setup <br>
 
 ## Architecture
 
