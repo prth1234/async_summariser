@@ -14,6 +14,76 @@ A **production-ready, extensible async framework** for processing content with p
 
 ## Architecture
 
+### High-Level Parallel Execution
+
+```mermaid
+flowchart LR
+    A[Clients] --> B[Load Balancer]
+
+    B --> C1[API Instance 1]
+    B --> C2[API Instance 2]
+    B --> C3[API Instance N]
+
+    C1 --> Q[Distributed Queue<br/>Redis / RabbitMQ]
+    C2 --> Q
+    C3 --> Q
+
+    Q --> W1[Worker 1]
+    Q --> W2[Worker 2]
+    Q --> W3[Worker 3]
+    Q --> WN[Worker N]
+
+    W1 --> LLM[LLM<br/>OpenAI / Ollama]
+    W2 --> LLM
+    W3 --> LLM
+    WN --> LLM
+
+    LLM --> DB[(PostgreSQL)]
+
+    DB --> C1
+    DB --> C2
+    DB --> C3
+```
+
+### Async Execution Sequence
+
+```mermaid
+sequenceDiagram
+    participant U as Client
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant Q as Redis Queue
+    participant W as Celery Worker
+    participant L as LLM
+    participant C as Redis Cache
+
+    U->>API: POST /submit (url/text)
+
+    API->>DB: Create job (status=queued)
+    API->>Q: Enqueue job
+    API-->>U: Return job_id
+
+    W->>Q: Pull job
+    W->>DB: Update status=processing
+
+    W->>C: Check cache (hash)
+    alt Cache Hit
+        C-->>W: Cached result
+    else Cache Miss
+        W->>L: Process (summarize / translate / etc.)
+        L-->>W: Result
+        W->>C: Store cache
+    end
+
+    W->>DB: Store result (status=completed)
+
+    U->>API: GET /result/{job_id}
+    API->>DB: Fetch result
+    API-->>U: Return response
+```
+
+### System Components
+
 ```
 Client → FastAPI (POST /submit) → PostgreSQL (job record) → Celery Queue (Redis)
                                                                     ↓
